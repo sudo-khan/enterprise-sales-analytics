@@ -1,5 +1,5 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
 # Read fact and dimensions
@@ -15,7 +15,7 @@ df_completed["month"] = df_completed["order_timestamp"].dt.to_period("M").dt.to_
 # Aggregate monthly net revenue by tier
 monthly_tier = df_completed.groupby(["month", "tier"])["net_revenue"].sum().reset_index()
 
-plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
 # Plot 1: Revenue Trajectory by Customer Tier
@@ -26,24 +26,29 @@ sns.lineplot(
     hue="tier",
     marker="o",
     linewidth=2.5,
-    ax=ax1
+    ax=ax1,
 )
 ax1.set_title("Monthly Net Revenue Trajectory by Customer Tier", fontsize=12, fontweight="bold", pad=12)
 ax1.set_xlabel("Month", fontsize=10, fontweight="bold")
 ax1.set_ylabel("Net Revenue ($)", fontsize=10, fontweight="bold")
-ax1.tick_params(axis='x', rotation=45)
+ax1.tick_params(axis="x", rotation=45)
 
 # Plot 2: Gross Profit Margin Distribution by Industry
-industry_margins = df_completed.groupby("industry").apply(
-    lambda x: (x["gross_profit"].sum() / x["net_revenue"].sum()) * 100
-).reset_index(name="gross_margin_pct").sort_values(by="gross_margin_pct", ascending=False)
+industry_margins = (
+    df_completed.groupby("industry", as_index=False)[["gross_profit", "net_revenue"]]
+    .sum()
+    .assign(gross_margin_pct=lambda d: (d["gross_profit"] / d["net_revenue"]) * 100)
+    .sort_values(by="gross_margin_pct", ascending=False)
+)
 
 sns.barplot(
     data=industry_margins,
     x="gross_margin_pct",
     y="industry",
+    hue="industry",
     palette="viridis",
-    ax=ax2
+    legend=False,
+    ax=ax2,
 )
 ax2.set_title("Gross Margin % Realization by Industry Sector", fontsize=12, fontweight="bold", pad=12)
 ax2.set_xlabel("Gross Margin %", fontsize=10, fontweight="bold")
