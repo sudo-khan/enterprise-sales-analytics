@@ -32,9 +32,9 @@ SELECT
     total_net_revenue,
     gross_margin_pct,
     ROUND(((total_net_revenue - prev_month_revenue) / NULLIF(prev_month_revenue, 0)) * 100, 2) AS revenue_mom_pct_change,
-    ROUND((gross_margin_pct - prev_month_margin), 2) AS margin_bps_delta,
+    ROUND((gross_margin_pct - prev_month_margin) * 100, 0) AS margin_bps_delta,
     CASE 
-        WHEN (gross_margin_pct - prev_month_margin) < -3.00 THEN 'ALERT: Margin Compression'
+        WHEN (gross_margin_pct - prev_month_margin) * 100 < -300 THEN 'ALERT: Margin Compression'
         WHEN ((total_net_revenue - prev_month_revenue) / NULLIF(prev_month_revenue, 0)) * 100 > 15.0 THEN 'High Growth'
         ELSE 'Normal'
     END AS cohort_health_status

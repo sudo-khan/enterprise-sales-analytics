@@ -1,0 +1,27 @@
+name: Pipeline & Data Contract CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run data generation and pipeline
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python src/generate_enterprise_data.py
+          python src/visualize_revenue.py
+      - name: Run data contract tests
+        run: pytest -v
